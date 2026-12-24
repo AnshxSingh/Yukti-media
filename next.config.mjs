@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['three'],
   poweredByHeader: false,
 
   // Optimize images: convert to WebP/AVIF automatically

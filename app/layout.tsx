@@ -1,57 +1,44 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
+import { getImageProps } from 'next/image';
 import './globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
+const inter = localFont({
+  src: '../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
   variable: '--font-inter',
+  weight: '100 900',
+  display: 'swap',
+});
+
+const instrument = localFont({
+  src: '../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2',
+  variable: '--font-serif',
+  weight: '400',
+  style: 'italic',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Yukti Media — Video Editing, 3D Web & Digital Agency',
-  description: 'Yukti Media — High-impact video editing, 3D interactive web applications, and viral social media marketing.',
+  title: 'Yukti Media — Creative Agency for Video, Web & Social',
+  description: 'Explore short-form video editing, web design, branding and social campaigns by Yukti Media, an independent creative agency based in India.',
   icons: {
-    icon: '/favicon/yuktilogo.png',
+    icon: getImageProps({ src: '/favicon/yuktilogo.png', alt: '', width: 32, height: 32 }).props.src,
   },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 5,
-  themeColor: '#0c0a14',
-};
+export const viewport: Viewport = { themeColor: '#fcfbf9' };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} scroll-smooth dark`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${instrument.variable}`} suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  const stored = localStorage.getItem('yukti_theme');
-                  const theme = stored || 'dark';
-                  if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.remove('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            document.documentElement.classList.toggle('dark', localStorage.getItem('yukti_theme') === 'dark');
+          } catch {}
+        ` }} />
       </head>
-      <body className="bg-cream text-espresso font-inter antialiased selection:bg-purple-600 selection:text-white transition-colors duration-300">
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

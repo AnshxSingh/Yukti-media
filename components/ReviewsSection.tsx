@@ -1,9 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Star, Heart } from 'lucide-react';
+import { useState } from 'react';
+import Image from 'next/image';
+import * as m from 'framer-motion/m';
+import { ArrowLeft, ArrowRight, Heart, Star } from 'lucide-react';
+import { Spark } from './Brand';
 
-const REVIEWS = [
+const reviews = [
   {
     id: 1,
     name: 'Altab Hossain',
@@ -28,7 +31,7 @@ const REVIEWS = [
     id: 3,
     name: 'Sumiran Jha',
     date: 'July 5, 2025',
-    avatar: '/assets/images/clients/Altab Hossain.jpg',
+    avatar: '',
     instagram: 'https://www.instagram.com/thesocial_scientist_/',
     review:
       'The video editing was sharp, engaging, and perfectly aligned with my brand vision. The pacing kept viewers hooked from the first second. Truly exceptional work!',
@@ -37,82 +40,34 @@ const REVIEWS = [
 ];
 
 export default function ReviewsSection() {
-  const [likedMap, setLikedMap] = useState<{ [key: number]: boolean }>({});
-
-  const toggleLike = (id: number) => {
-    setLikedMap((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
+  const [index, setIndex] = useState(0);
+  const [liked, setLiked] = useState<Record<number, boolean>>({});
+  const review = reviews[index];
   return (
-    <section id="reviews" className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 py-20 scroll-mt-20 text-espresso">
-      <div className="text-center max-w-xl mx-auto mb-12">
-        <h2 className="text-espresso text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
-          Client <span className="inline-block bg-gradient-to-r from-purple via-fuchsia-500 to-indigo-500 bg-clip-text text-transparent">Reviews</span>
-        </h2>
-        <p className="text-mocha text-sm sm:text-base mt-2.5">
-          Hear from creators, businesses, and influencers who scaled their visual identity with us.
-        </p>
+    <section id="reviews" className="container-x section">
+      <div className="section-head">
+        <h2>Client <em>reviews.</em></h2>
+        <div className="arrows">
+          <button className="icon-button" aria-label="Previous review" onClick={() => setIndex((index + reviews.length - 1) % reviews.length)}><ArrowLeft /></button>
+          <button className="icon-button" aria-label="Next review" onClick={() => setIndex((index + 1) % reviews.length)}><ArrowRight /></button>
+        </div>
       </div>
-
-      <div className="flex flex-col gap-4">
-        {REVIEWS.map((rev) => {
-          const isLiked = likedMap[rev.id] || false;
-          return (
-            <div
-              key={rev.id}
-              className="flex flex-col gap-4 rounded-2xl border border-purpleborder bg-creamcard p-6 hover:border-purple/70 transition-all duration-300 shadow-sm hover:shadow-lg dark:hover:shadow-purple-950/20"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <a
-                    href={rev.instagram}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="size-11 rounded-full overflow-hidden border border-purpleborder hover:scale-105 transition-transform"
-                  >
-                    <img src={rev.avatar} alt={rev.name} className="w-full h-full object-cover" loading="lazy" />
-                  </a>
-                  <div>
-                    <a
-                      href={rev.instagram}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-espresso text-base font-semibold hover:text-purple transition-colors"
-                    >
-                      {rev.name}
-                    </a>
-                    <p className="text-mocha text-xs">{rev.date}</p>
-                  </div>
-                </div>
-
-                {/* Rating Stars */}
-                <div className="flex gap-0.5 text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
-                </div>
-              </div>
-
-              <p className="text-espresso/90 text-sm leading-relaxed">{rev.review}</p>
-
-              {/* Like action */}
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  onClick={() => toggleLike(rev.id)}
-                  className={`flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-all ${
-                    isLiked
-                      ? 'bg-purple/20 border-purple text-purpledeep dark:text-purplelight'
-                      : 'bg-creamsoft/50 dark:bg-white/5 border border-purpleborder text-mocha hover:text-espresso hover:border-purple'
-                  }`}
-                >
-                  <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current text-purple' : ''}`} />
-                  <span>{rev.likes + (isLiked ? 1 : 0)}</span>
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <m.figure key={index} className="review" aria-live="polite"
+        initial={{ opacity: .85, x: 12 }} animate={{ opacity: 1, x: 0 }}>
+        <div className="stars" aria-label="5 out of 5 stars">
+          {[1,2,3,4,5].map(i => <Star key={i} fill="currentColor" size={18} />)}
+        </div>
+        <blockquote>“{review.review}”</blockquote>
+        <figcaption>
+          <a href={review.instagram} target="_blank" rel="noreferrer">
+            {review.avatar ? <Image alt="" width={48} height={48} src={review.avatar} /> : <Spark />}
+            <span>{review.name}<small>{review.date}</small></span>
+          </a>
+          <button aria-label="Like this review" aria-pressed={!!liked[index]} onClick={() => setLiked({ ...liked, [index]: !liked[index] })}>
+            <Heart size={19} fill={liked[index] ? 'currentColor' : 'none'} /> {review.likes + (liked[index] ? 1 : 0)}
+          </button>
+        </figcaption>
+      </m.figure>
     </section>
   );
 }
