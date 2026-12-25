@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useContext, useRef, useState, type VideoHTMLAttributes } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 
 export const reels = [
@@ -11,6 +11,29 @@ export const reels = [
 
 const ReelContext = createContext<(index: number) => void>(() => {});
 export const usePlayReel = () => useContext(ReelContext);
+
+type ReelVideoProps = VideoHTMLAttributes<HTMLVideoElement> & { file: string; preview?: boolean };
+
+export function ReelVideo({ file, preview, onError, ...props }: ReelVideoProps) {
+  const [format, setFormat] = useState<'mp4' | 'webm' | 'failed'>('mp4');
+  if (format === 'failed') {
+    if (preview) return null;
+    return (
+      <div className="video-error" role="status">
+        <p>Couldn’t load this reel.</p>
+        <button type="button" onClick={() => setFormat('mp4')}>Try again</button>
+      </div>
+    );
+  }
+  const extension = preview && format === 'mp4' ? 'preview.mp4' : format;
+  return (
+    <video {...props} src={`/assets/videos/${file}.${extension}`}
+      onError={event => {
+        onError?.(event);
+        setFormat(format === 'mp4' ? 'webm' : 'failed');
+      }} />
+  );
+}
 
 export function ReelProvider({ children }: { children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,9 +53,8 @@ export function ReelProvider({ children }: { children: React.ReactNode }) {
         {index !== null && (
           <div className="player">
             <button className="icon-button close" aria-label="Close showreel" onClick={() => dialog.current?.close()}><X /></button>
-            <video key={index} autoPlay playsInline controls muted={muted.current}
+            <ReelVideo key={index} file={reels[index].file} autoPlay playsInline controls muted={muted.current}
               aria-label={reels[index].name}
-              src={`/assets/videos/${reels[index].file}.mp4`}
               onVolumeChange={e => { muted.current = e.currentTarget.muted; }}
               onEnded={() => { if (index < reels.length - 1) setIndex(index + 1); }} />
             <div className="player-bar">

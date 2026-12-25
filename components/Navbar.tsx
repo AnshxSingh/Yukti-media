@@ -1,22 +1,52 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Gift, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
 import * as m from 'framer-motion/m';
 import Brand from './Brand';
 
-const links = ['home', 'work', 'websites', 'services', 'about', 'reviews', 'template'];
+const links = ['home', 'work', 'websites', 'services', 'about', 'reviews'];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [away, setAway] = useState(false);
   const [active, setActive] = useState('home');
   const [hovered, setHovered] = useState<string>();
   const [glow, setGlow] = useState<number>();
   const header = useRef<HTMLElement>(null);
   const nav = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+
+  function applyTheme(isDark: boolean) {
+    document.documentElement.classList.toggle('dark', isDark);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#100e14' : '#fcfbf9');
+    setDark(isDark);
+  }
+
+  function changeTheme() {
+    const isDark = !document.documentElement.classList.contains('dark');
+    applyTheme(isDark);
+    try { localStorage.setItem('yukti_theme', isDark ? 'dark' : 'light'); } catch {}
+  }
+
+  useEffect(() => {
+    const restore = () => {
+      try { applyTheme(localStorage.getItem('yukti_theme') === 'dark'); }
+      catch { applyTheme(document.documentElement.classList.contains('dark')); }
+    };
+    const sync = (e: StorageEvent) => {
+      if (e.key === 'yukti_theme' || e.key === null) restore();
+    };
+    restore();
+    window.addEventListener('storage', sync);
+    window.addEventListener('pageshow', restore);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('pageshow', restore);
+    };
+  }, []);
 
   // Measure on link changes and resizes, never on every pointer movement.
   useEffect(() => {
@@ -45,14 +75,22 @@ export default function Navbar() {
   }, [open]);
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains('dark'));
     const sections = [...links, 'contact'].map(id => document.getElementById(id)).reverse();
     let frame = 0;
+    let anchor = window.scrollY;
     const update = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        setScrolled(window.scrollY > 30);
+        const y = Math.max(0, window.scrollY);
+        setScrolled(y > 12);
+        // Ignore tiny touch movements and keep keyboard navigation in view.
+        if (y < 105 || y < anchor - 4 || y > anchor + 14) {
+          const pinned = toggle.current?.getAttribute('aria-expanded') === 'true'
+            || header.current?.querySelector(':focus-visible');
+          setAway(y >= 105 && y > anchor && !pinned);
+          anchor = y;
+        }
         const section = sections.find(item => item && item.getBoundingClientRect().top <= Math.max(110, window.innerHeight * .22));
         setActive(section?.id || 'home');
       });
@@ -75,14 +113,9 @@ export default function Navbar() {
     };
   }, []);
 
-  function changeTheme() {
-    document.documentElement.classList.toggle('dark', !dark);
-    setDark(!dark);
-    try { localStorage.setItem('yukti_theme', dark ? 'light' : 'dark'); } catch {}
-  }
-
   return (
-    <header ref={header} className={`masthead ${scrolled || open ? 'solid' : ''}`}
+    <header ref={header} className={`masthead ${scrolled || open ? 'solid' : ''} ${away && !open ? 'away' : ''}`}
+      onFocusCapture={() => setAway(false)}
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
       onClick={e => { if ((e.target as HTMLElement).closest('a')) setOpen(false); }}>
       <div className="container-x nav-bar">
@@ -96,7 +129,7 @@ export default function Navbar() {
             <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}
               onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setHovered(id); }}
               onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(id); }}>
-              {id === 'template' ? <><Gift size={16} aria-hidden="true" />Free template</> : id[0].toUpperCase() + id.slice(1)}
+              {id[0].toUpperCase() + id.slice(1)}
             </a>
           ))}
         </nav>
@@ -104,8 +137,9 @@ export default function Navbar() {
           <a className="contact-link" href="#contact" aria-current={active === 'contact' ? 'location' : undefined}>
             Contact <ArrowUpRight size={17} aria-hidden="true" />
           </a>
-          <button className="icon-button theme-toggle" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={changeTheme}>
-            {dark ? <Sun /> : <Moon />}
+          <button className="icon-button theme-toggle" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={changeTheme}>
+            <Sun className="sun" aria-hidden="true" /><Moon className="moon" aria-hidden="true" />
           </button>
           <button ref={toggle} className="icon-button menu-toggle" aria-controls="site-nav" aria-expanded={open}
             aria-label={open ? 'Close menu' : 'Open menu'} onClick={event => {

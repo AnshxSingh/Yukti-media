@@ -1,29 +1,61 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
+import { useInView, useReducedMotion } from 'framer-motion';
 import * as m from 'framer-motion/m';
-import { reels, usePlayReel } from './ReelPlayer';
+import { reels, ReelVideo, usePlayReel } from './ReelPlayer';
 import { Spark } from './Brand';
+
+function ReelCard({ index, slot }: { index: number; slot: number }) {
+  const card = useRef<HTMLButtonElement>(null);
+  const nearby = useInView(card, { once: true, margin: '90px 0px' });
+  const [ready, setReady] = useState(false);
+  const reduced = useReducedMotion();
+  const play = usePlayReel();
+  const reel = reels[index];
+
+  function stopPreview() {
+    const video = card.current?.querySelector('video');
+    if (video) {
+      video.loop = false;
+      video.pause();
+    }
+  }
+
+  return (
+    <m.button className="reel" ref={card} aria-label={`Play ${reel.name}`}
+      initial={{ y: 14 }} whileInView={{ y: 0 }} viewport={{ once: true }}
+      transition={{ duration: .42, delay: slot * .06 }}
+      onClick={() => { stopPreview(); play(index); }}
+      onPointerEnter={e => {
+        const video = e.currentTarget.querySelector('video');
+        if (!video || e.pointerType !== 'mouse' || reduced) return;
+        video.loop = true;
+        void video.play().catch(() => {});
+      }}
+      onPointerLeave={stopPreview}>
+      <span className={`reel-cover cover-${index} ${ready ? 'loaded' : ''}`} aria-hidden="true">
+        <Spark />
+      </span>
+      {nearby && (
+        <ReelVideo file={reel.file} preview muted playsInline preload="auto" aria-hidden="true"
+          autoPlay={slot === 0 && !reduced}
+          onLoadedData={() => setReady(true)}
+          onPlaying={() => setReady(true)}
+          onEnded={e => { e.currentTarget.currentTime = 0; }}
+          onError={() => setReady(false)} />
+      )}
+      <span className="duration">{reel.duration}</span>
+      <span className="reel-text">{reel.name} <span className="icon-button"><Play fill="currentColor" /></span></span>
+    </m.button>
+  );
+}
 
 export default function WorkSection() {
   const [first, setFirst] = useState(0);
-  const play = usePlayReel();
   const grid = useRef<HTMLDivElement>(null);
   const start = useRef<number | null>(null);
-
-  useEffect(() => {
-    // Observe each card separately. The mobile layout hides two of the three.
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(({ target, isIntersecting }) => {
-        const video = target as HTMLVideoElement;
-        if (isIntersecting && !video.hasAttribute('src')) video.src = video.dataset.src!;
-        if (!isIntersecting) video.pause();
-      });
-    }, { rootMargin: '100px 0px' });
-    grid.current?.querySelectorAll('video').forEach(video => observer.observe(video));
-    return () => observer.disconnect();
-  }, []);
 
   const move = (delta: number) => {
     grid.current?.querySelectorAll('video').forEach(video => video.pause());
@@ -52,26 +84,7 @@ export default function WorkSection() {
         }}>
         {reels.map((_, slot) => {
           const index = (first + slot) % reels.length;
-          const reel = reels[index];
-          return (
-            <m.button className="reel" key={reel.file}
-              animate={{ x: slot === 0 ? [12, 0] : [6, 0], opacity: [0.85, 1] }}
-              onClick={e => {
-                e.currentTarget.querySelector('video')?.pause();
-                play(index);
-              }}
-              aria-label={`Play ${reel.name}`}
-              onPointerEnter={e => {
-                if (e.pointerType === 'mouse' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                  e.currentTarget.querySelector('video')?.play().catch(() => {});
-                }
-              }}
-              onPointerLeave={e => e.currentTarget.querySelector('video')?.pause()}>
-              <video data-src={`/assets/videos/${reel.file}.mp4#t=1.8`} muted loop playsInline preload="metadata" aria-hidden="true" />
-              <span className="duration">{reel.duration}</span>
-              <span className="reel-text">{reel.name} <span className="icon-button"><Play fill="currentColor" /></span></span>
-            </m.button>
-          );
+          return <ReelCard key={reels[index].file} index={index} slot={slot} />;
         })}
       </div>
     </section>
