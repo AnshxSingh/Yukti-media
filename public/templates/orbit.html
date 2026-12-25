@@ -1,0 +1,142 @@
+<!doctype html>
+<!--
+  Orbit Studio, a free portfolio template by Yukti Media.
+  To customize, open this file in a text editor. Replace the studio name,
+  sample projects and both instances of hello@example.com. Set your colors
+  in :root below, then save as index.html and open it in a browser.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Studio — Identity and motion design</title>
+  <meta name="description" content="An independent studio designing visual identities, motion graphics and websites.">
+  <style>
+    :root {
+      --ink: #17203a;
+      --paper: #f7f8f3;
+      --accent: #264bf6;
+      --warm: #ff613c;
+      --rule: #17203a33;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 1800px; padding-inline: 5%; color: var(--ink); background: var(--paper); font: 16px/1.45 Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    a:hover, summary:hover { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+    p, h1, h2, h3 { margin: 0; }
+    header, nav, .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    header { height: clamp(72px, 7vw, 112px); border-bottom: 1px solid var(--rule); font-weight: 600; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: clamp(19px, 2.1vw, 36px); letter-spacing: -.065em; }
+    .brand::before { content: ''; width: .86em; height: .86em; border-radius: 50%; background: var(--accent); box-shadow: inset -.28em 0 var(--ink); transform: rotate(40deg); }
+    nav { gap: 3vw; }
+    nav a { padding-block: 12px; }
+    .hero { min-height: min(calc(100svh - clamp(72px, 7vw, 112px)), 980px); padding-block: 5vw; display: grid; grid-template-columns: 1.12fr 1fr; align-items: center; }
+    .label { font-size: clamp(11px, 1vw, 16px); font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .hero .label::before { display: inline-block; content: ''; width: .72em; height: .72em; border-radius: 50%; margin-right: .8em; background: var(--warm); }
+    h1 { margin: 3vw 0 .22em -.05em; font-size: min(10.6vw, 169px); font-weight: 600; letter-spacing: -.078em; line-height: .96; }
+    em { font-family: Georgia, serif; font-weight: normal; color: var(--accent); }
+    h1 em { font-size: 1.12em; letter-spacing: -.055em; }
+    .intro { max-width: 32ch; margin: 2.5vw 0; font-size: clamp(16px, 1.65vw, 27px); letter-spacing: -.025em; }
+    .button { display: inline-flex; align-items: center; gap: 20px; padding: .85em 1.35em; border-radius: 50px; background: var(--ink); color: white; font-weight: 600; }
+    .button:hover { background: var(--accent); color: white; }
+
+    /* Each ellipse rotates around the same center. No image files needed. */
+    .orbit { position: relative; aspect-ratio: 1; display: grid; place-items: center; isolation: isolate; overflow: clip; }
+    .orbit i { position: absolute; width: 97%; height: 40%; border-radius: 50%; border: clamp(2px,.3vw,6px) solid var(--accent); transform: rotate(calc(var(--n) * 10deg)); }
+    .orbit::after { content: ''; width: 30%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 26%, #ffb260, var(--warm) 40%, #cf2037 70%, #650e48); box-shadow: 0 1vw 2vw #e9513621; }
+    .orbit::before { content: ''; position: absolute; width: 11%; aspect-ratio: 1; left: 13%; top: 8%; border-radius: 50%; background: var(--ink); z-index: 1; }
+    #work, #studio, footer { padding-block: clamp(42px, 6vw, 108px); border-top: 1px solid var(--rule); }
+    h2 { font-size: clamp(36px, 5.5vw, 94px); font-weight: 500; letter-spacing: -.068em; line-height: 1; margin-bottom: .65em; }
+    .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 3vw; }
+    .cover { display: grid; place-items: center; aspect-ratio: 1.45; background: var(--accent); color: white; font-size: min(7vw, 120px); font-weight: bold; letter-spacing: -.08em; }
+    .poster { background: radial-gradient(ellipse at 50% 100%, #ffd578, transparent 65%), var(--warm); color: var(--ink); font-family: Georgia, serif; font-style: italic; }
+    h3 { margin: 18px 0 5px; font-size: clamp(22px, 2vw, 32px); letter-spacing: -.04em; }
+    article p, details p { max-width: 58ch; }
+    #studio { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }
+    details { border-bottom: 1px solid var(--rule); padding: 18px 0; }
+    summary { font-size: clamp(20px, 2vw, 30px); letter-spacing: -.04em; cursor: pointer; }
+    details p { padding-top: 12px; }
+    footer .email { display: inline-block; font-size: min(7.6vw, 130px); letter-spacing: -.065em; margin: 2vw 0 6vw; overflow-wrap: anywhere; }
+    .row { flex-wrap: wrap; }
+    @media (max-width: 700px) {
+      header { height: 66px; }
+      nav { font-size: 14px; }
+      nav a[href="#studio"] { display: none; }
+      .hero, #studio, .projects { grid-template-columns: 1fr; }
+      .hero { align-content: center; padding-block: 38px; gap: 26px; }
+      h1 { font-size: 20vw; margin-top: 24px; }
+      .intro { margin: 20px 0; }
+      .orbit { width: min(78%, 340px); justify-self: center; }
+      .cover { font-size: 15vw; }
+    }
+    @media (max-width: 349px) {
+      nav a[href="#work"] { display: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+      .button { transition: background-color .2s, transform .2s; }
+      .button:hover { transform: translateY(-3px); }
+      .orbit { transition: transform 1.1s cubic-bezier(.2,.6,.25,1); }
+      .orbit:hover { transform: rotate(36deg); }
+    }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <a class="brand" href="#top">Orbit Studio</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#studio">Studio</a>
+      <a href="#contact">Contact ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="label">Independent design studio</p>
+        <h1>Design in<br><em>motion.</em></h1>
+        <p class="intro">We build identities, websites and motion graphics for independent brands.</p>
+        <a class="button" href="#work">View work <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="orbit" aria-hidden="true">
+        <i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i>
+        <i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i>
+        <i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i>
+        <i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i>
+        <i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i>
+        <i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i>
+      </div>
+    </section>
+    <section id="work">
+      <h2>Selected <em>work.</em></h2>
+      <!-- Duplicate an article to add another project. -->
+      <div class="projects">
+        <article>
+          <div class="cover" aria-hidden="true">Loop/01</div>
+          <h3>Loop Records</h3>
+          <p>A modular identity that gives each artist a distinct cover while keeping the label recognizable.</p>
+        </article>
+        <article>
+          <div class="cover poster" aria-hidden="true">Solara</div>
+          <h3>Solara Coffee</h3>
+          <p>A collection of sunrise-inspired posters and a coffee shop website with a seasonal menu.</p>
+        </article>
+      </div>
+    </section>
+    <section id="studio">
+      <h2>What we <em>do.</em></h2>
+      <div>
+        <details><summary>Visual identity</summary><p>Logos, color palettes and type systems that work on packaging, screens and signs.</p></details>
+        <details><summary>Web design</summary><p>Portfolio sites, product launches and online storefronts designed around your customers.</p></details>
+        <details><summary>Motion graphics</summary><p>Animated identities, title sequences and short clips for social campaigns.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer id="contact">
+    <p class="label">Have a project in mind?</p>
+    <a class="email" href="mailto:hello@example.com">hello@example.com ↗</a>
+    <div class="row"><span>Orbit Studio</span><a href="#top">Back to top ↑</a></div>
+  </footer>
+</body>
+</html>

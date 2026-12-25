@@ -7,6 +7,7 @@ import WebsitesSection from '@/components/WebsitesSection';
 import ServicesSection from '@/components/ServicesSection';
 import AboutSection from '@/components/AboutSection';
 import ReviewsSection from '@/components/ReviewsSection';
+import TemplateSection from '@/components/TemplateSection';
 import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
 
@@ -24,6 +25,7 @@ export default function HomePage() {
         <ServicesSection />
         <AboutSection />
         <ReviewsSection />
+        <TemplateSection />
         <ContactSection />
       </main>
       <Footer />
